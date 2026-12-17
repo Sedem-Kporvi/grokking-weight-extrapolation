@@ -8,7 +8,6 @@ Code, raw logs and paper source for *Linear Weight-Space Extrapolation Anticipat
 
 | Path | What it is |
 |---|---|
-| `paper_preprint.pdf` | Paper with author name (for sharing / arXiv) |
 | `paper_submission.pdf` | Anonymous version with line numbers (for double-blind review) |
 | `paper.tex`, `refs.bib` | LaTeX source (ICLR 2027 template) |
 | `code/common.py` | Modular-arithmetic data (p = 97) and models (embedding MLP, 1-layer Transformer) |
@@ -38,5 +37,5 @@ python3 run2.py --op add --frac 0.45 --seed 0 --out ../results/example.json
 ## Build the paper
 
 ```bash
-pdflatex paper_preprint && bibtex paper_preprint && pdflatex paper_preprint && pdflatex paper_preprint
+pdflatex paper_submission && bibtex paper_submission && pdflatex paper_submission && pdflatex paper_submission
 ```
