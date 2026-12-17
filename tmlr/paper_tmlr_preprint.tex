@@ -1,0 +1,200 @@
+\documentclass[10pt]{article}
+\usepackage[preprint]{tmlr}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype,xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\graphicspath{{../}}
+
+\title{Linear Weight-Space Extrapolation Anticipates Grokking:\\ Iterate Averaging Lags in Drift-Dominated Training Dynamics}
+
+\author{\name Sedem Kporvi \\ \addr Independent Researcher}
+
+\def\month{MM}  % camera-ready month
+\def\year{YYYY} % camera-ready year
+\def\openreview{\url{https://openreview.net/forum?id=XXXX}} % camera-ready OpenReview link
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Grokking, where generalization appears long after a network has fit its training set, is often described as a sudden transition. We ask a simple question: is the generalizing solution already \emph{latent in the training trajectory}, and can it be read out cheaply before the network itself exhibits it? We study a one-parameter family of weight-space probes, $\tilde w_t(H) = w_t + H\hat v_t$, where $\hat v_t$ is a velocity estimate obtained from an exponential moving average (EMA) of the weights. Negative horizons recover the EMA itself; positive horizons extrapolate forward. Across 60 runs of MLPs on four modular-arithmetic tasks and three training-set sizes, every run grokked, and we find a sharp asymmetry. Weight averaging never reveals generalization early: the EMA lags the iterate by almost exactly its averaging window ($100\pm9$ and $958\pm45$ steps for $\beta=0.99,0.999$). Linear extrapolation does: the forecast checkpoint reaches 95\% test accuracy $H$ steps early for horizons up to ${\sim}250$ steps and $555\pm283$ steps early at $H{=}1000$ (on average $15.7\%$ of the grokking time), while retaining ${\geq}99.8\%$ training accuracy. A horizon proportional to elapsed training, $H=0.2\,t$, gives a lead of 11--17\% of the grokking time in every run, without tuning to the run. The explanation is geometric: during the memorization plateau, consecutive weight displacements have cosine similarity $0.96$--$0.98$, so the trajectory is \emph{drift-dominated} rather than noise-dominated. This is exactly the regime in which averaging can only add delay and extrapolation can add lead. The forecast also runs ahead on a mechanistic progress measure (Fourier concentration of the embeddings). Turned into an intervention, periodically jumping the weights along $\hat v_t$ cuts time-to-grok by 46\% (2930$\to$1590 steps on addition), whereas Grokfast at four strengths slows grokking in this strong-weight-decay regime. The effect weakens where the trajectory is less straight: with stronger weight decay or minibatch noise the useful horizon shrinks, and in a 1-layer Transformer only short forecasts work (lead ${\leq}100$ steps) because both EMA and long-horizon forecasts leave the region where the network fits its training data. Our results suggest that, in this setting, delayed generalization is a slow, nearly straight-line drift whose endpoint is forecastable well before it is reached.
+\end{abstract}
+
+\section{Introduction}
+Neural networks trained on small algorithmic datasets can fit their training data within a few hundred steps yet generalize only thousands of steps later, a phenomenon termed \emph{grokking}~\citep{power2022grokking}. Subsequent work has shown that the delay is governed largely by regularization and optimization: weight decay sets the timescale~\citep{liu2023omnigrok,kim2026clock}, generalizing circuits are slowly amplified while memorizing ones are cleaned up~\citep{nanda2023progress,varma2023circuit}, and the delay can be shortened by amplifying slow gradient components~\citep{lee2024grokfast} or by transferring embeddings~\citep{xu2025groktransfer}. A parallel line of work seeks \emph{early-warning signals}: scalar statistics that precede the jump in test accuracy~\citep{notsawo2023predicting,clauw2024information,golwala2026ildr}.
+
+We take a complementary, model-centric view. Rather than predicting \emph{when} a run will grok from a scalar statistic, we ask whether a \emph{different set of weights}, constructed cheaply from the trajectory so far, already generalizes. If grokking is the slow motion of the weights toward a generalizing solution, two natural trajectory operations make opposite predictions:
+\begin{itemize}
+\item \textbf{Averaging} (EMA/SWA~\citep{izmailov2018swa,morales2024ema}) helps when the iterate \emph{jitters} around a good solution: averaging removes noise.
+\item \textbf{Extrapolation} (nowcasting~\citep{jang2023wnn,knyazev2025nino}) helps when the iterate \emph{drifts} toward a good solution: following the drift anticipates the destination.
+\end{itemize}
+We unify both in a single one-parameter family of probes indexed by a signed horizon $H$ and measure, for each $H$, how much earlier (or later) the probe generalizes than the iterate itself.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item A unified \emph{signed-horizon} probe family in which EMA weight averaging and linear weight extrapolation are the negative and positive branches of the same construction (\S\ref{sec:method}).
+\item A controlled study (60 MLP runs; 4 operations $\times$ 3 data fractions $\times$ 5 seeds, plus controls) showing a clean asymmetry: lead $\approx H$ for short forward horizons, lag $\approx |H|$ for averaging, and a breakdown at long horizons (\S\ref{sec:results}).
+\item A geometric explanation (the memorization plateau is drift-dominated, with consecutive-displacement cosine $\geq 0.96$) and a mechanistic check showing that the forecast also leads on embedding Fourier concentration (\S\ref{sec:mech}).
+\item A simple training-time intervention derived from the probe, periodic extrapolation jumps, that roughly halves time-to-grok, compared against Grokfast~\citep{lee2024grokfast} across a range of its strength parameter (\S\ref{sec:interv}).
+\end{enumerate}
+
+\section{Related Work}
+\paragraph{Grokking.} Grokking was introduced by \citet{power2022grokking}. Mechanistic analyses show that networks on modular addition learn Fourier-feature algorithms~\citep{nanda2023progress,gromov2023grokking}, with grokking corresponding to amplification of the generalizing circuit and removal of memorization. Explanations emphasize weight norm and weight decay~\citep{liu2023omnigrok,varma2023circuit,kim2026clock}; Adam-specific instabilities have also been linked to grokking~\citep{thilak2022slingshot}, and grokking has been observed beyond algorithmic data~\citep{liu2023omnigrok,humayun2024always}.
+\paragraph{Predicting and accelerating grokking.} \citet{notsawo2023predicting} predict grokking from oscillations in early learning curves; \citet{clauw2024information} use higher-order mutual information; \citet{golwala2026ildr} use representation class-separation ratios. These are scalar indicators. Our probe instead yields a concrete checkpoint whose accuracy can be measured directly. Grokfast~\citep{lee2024grokfast} accelerates grokking by low-pass filtering gradients and adding the slow component back; GrokTransfer~\citep{xu2025groktransfer} transfers embeddings from a weaker model. Our extrapolation jump is closest in spirit to Grokfast, but it acts on weights rather than gradients and is applied intermittently.
+\paragraph{Weight averaging and weight forecasting.} SWA and EMA improve generalization in noisy SGD regimes~\citep{izmailov2018swa,morales2024ema}. Lookahead~\citep{zhang2019lookahead} interpolates between fast and slow weights. Weight nowcasting predicts future parameters to skip training steps, using learned predictors~\citep{sinha2017introspection,jang2023wnn,knyazev2025nino} or optimizer-rule extrapolation~\citep{guan2023weightprediction}. To our knowledge, these tools have not been used to ask whether a \emph{qualitative} transition such as grokking can be forecast in weight space, nor has the averaging/extrapolation asymmetry been used as a diagnostic of drift-dominated dynamics.
+
+\section{Method}\label{sec:method}
+\paragraph{Signed-horizon probes.} Let $w_t$ be the parameters after step $t$ and $m_t^{\beta} = \beta m_{t-1}^{\beta} + (1-\beta)w_t$ their EMA with $m_0^\beta = w_0$. If the weights move with constant velocity $v$, the EMA lags by $\beta/(1-\beta)$ steps, $m^\beta_t \approx w_t - \tfrac{\beta}{1-\beta} v$. This gives the velocity estimate
+\begin{equation}
+\hat v_t^{\beta} = \frac{1-\beta}{\beta}\,(w_t - m_t^{\beta}),
+\end{equation}
+and the probe family
+\begin{equation}
+\tilde w_t(H) = w_t + H\,\hat v_t^{\beta}.
+\end{equation}
+For $H = -\beta/(1-\beta)$ the probe equals the EMA exactly; $H=0$ is the iterate; $H>0$ is a linear forecast $H$ steps ahead. Computing a probe costs one vector operation and one evaluation; it does not alter training. Algorithm~\ref{alg:probe} gives the full procedure, including the extrapolation-jump intervention of \S\ref{sec:interv}.
+
+\begin{algorithm}[t]
+\caption{Signed-horizon probes and extrapolation jumps}
+\label{alg:probe}
+\begin{algorithmic}[1]
+\Require initial weights $w_0$; optimizer step $\textsc{Opt}$; EMA rate $\beta$; horizons $\mathcal{H}$; jump period $K$, jump size $J$ (set $J{=}0$ for probing only); jump start $t_0$
+\State $m \gets w_0$
+\For{$t = 1, 2, \dots$}
+    \State $w \gets \textsc{Opt}(w)$ \Comment{ordinary training step}
+    \State $m \gets \beta m + (1-\beta) w$ \Comment{EMA of weights}
+    \State $\hat v \gets \frac{1-\beta}{\beta}(w - m)$ \Comment{velocity estimate}
+    \If{$J>0$ \textbf{and} $t > t_0$ \textbf{and} $t \bmod K = 0$}
+        \State $w \gets w + J\hat v$;\quad $m \gets m + J\hat v$ \Comment{extrapolation jump (\S\ref{sec:interv})}
+    \EndIf
+    \If{$t$ is an evaluation step}
+        \For{$H \in \mathcal{H}$}
+            \State evaluate $\tilde w(H) = w + H\hat v$ on held-out data \Comment{$H{=}{-}\tfrac{\beta}{1-\beta}$ gives the EMA}
+        \EndFor
+    \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+\paragraph{Lead.} Let $T(\cdot)$ be the first logged step at which a model reaches 95\% held-out accuracy. The \emph{lead} of a probe is $T(w) - T(\tilde w(H))$; positive lead means the probe generalizes first. We also report lead at a 99\% threshold.
+\paragraph{Drift coherence.} To characterize the trajectory we compute the cosine similarity between consecutive 50-step displacements, $\cos(w_t - w_{t-50},\, w_{t-50}-w_{t-100})$. Values near 1 indicate near-straight-line drift; values near 0 indicate diffusive motion.
+\paragraph{Mechanistic progress measure.} For modular arithmetic the generalizing algorithm uses a few Fourier frequencies of the token embedding~\citep{nanda2023progress}. We take the discrete Fourier transform of the (mean-centered) embedding matrix along the token axis and report the fraction of power in the top-8 non-zero frequencies.
+
+\section{Experimental Setup}\label{sec:setup}
+\paragraph{Tasks.} Inputs $(a,b)\in\mathbb{Z}_{97}^2$ with label $a\circ b \bmod 97$ for $\circ \in \{+,-,\times,\div\}$ (division excludes $b=0$). A random fraction $f\in\{0.35,0.45,0.55\}$ of all pairs forms the training set; the rest is the test set.
+\paragraph{Models and training.} Main model: a token embedding ($d{=}128$) for each operand, concatenated, followed by a 256-unit ReLU hidden layer and a linear readout (${\approx}91$k parameters). Replication: a 1-layer pre-LN Transformer ($d{=}128$, 4 heads). AdamW~\citep{loshchilov2019adamw}, learning rate $10^{-3}$, $\beta=(0.9,0.98)$, weight decay 1.0, full-batch, unless noted. Each configuration uses 5 seeds (data split and initialization both vary with the seed). Runs stop 1500 steps after the iterate reaches 95\% test accuracy (maximum 15k steps). Metrics are logged every 50 steps (100 for Transformers), which sets the resolution of all reported times.
+\paragraph{Probes.} $\beta\in\{0.99, 0.999\}$ and $H\in\{100,250,500,1000,2000,4000\}$, plus the two EMAs. All experiments ran on 4 CPU cores; code and raw logs are released with the paper.
+
+\section{Results}\label{sec:results}
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{figs/fig1_example.pdf}
+\caption{A representative run (modular addition, $f{=}0.45$, seed 0). \textbf{Left:} the iterate memorizes by step 150 (dotted) and reaches 95\% test accuracy at step 2950. The EMA ($\beta{=}0.999$) does so 1000 steps \emph{later}; the forward forecast ($\beta{=}0.99$, $H{=}1000$) 650 steps \emph{earlier}. \textbf{Right:} the same ordering holds for the Fourier concentration of the embedding, a mechanistic progress measure.}
+\label{fig:example}
+\end{figure}
+
+\paragraph{All runs grok; averaging only delays.} All 60 main runs memorize within 150--200 steps and grok, with mean grokking times of ${\approx}7000$, ${\approx}2800$ and ${\approx}1500$ steps for $f=0.35, 0.45, 0.55$, nearly independent of the operation (Table~\ref{tab:main}). Figure~\ref{fig:example} shows a typical run. The EMA never generalizes before the iterate. Its lag is $100\pm9$ steps for $\beta=0.99$ and $958\pm45$ steps for $\beta=0.999$, matching the theoretical lag of a constant-velocity trajectory, $\beta/(1-\beta) = 99$ and $999$ (Fig.~\ref{fig:lead}). Averaging therefore removes no useful noise here; it only replays the past.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.42\linewidth]{figs/fig2_lead_vs_H.pdf}
+\caption{Lead of the probe over the iterate as a function of signed horizon $H$ (mean $\pm$ s.d., 60 runs). Negative $H$ is the EMA. The dashed line is lead $=H$, the ideal for a perfectly linear trajectory. Short forward horizons achieve it; the shorter-window velocity estimate ($\beta{=}0.99$) tracks it further.}
+\label{fig:lead}
+\end{figure}
+
+\paragraph{Extrapolation reveals generalization early.} Forward probes generalize first. For short horizons the lead equals the horizon: $99\pm11$ steps at $H{=}100$ and $235\pm23$ at $H{=}250$ ($\beta{=}0.99$). The lead keeps growing sublinearly to $408\pm75$ at $H{=}500$ and $555\pm283$ at $H{=}1000$. At $H{=}1000$ this is $15.7\%\pm6.6\%$ of the iterate's grokking time (range 7--25\%). The lead is consistent across operations, with standard deviations within a condition at most 65 steps (Table~\ref{tab:main}); most of the across-run spread comes from the data fraction, which we return to in \S\ref{sec:relh}. Forecasts are genuine solutions rather than artifacts: at the moment the $H{=}1000$ probe first exceeds 95\% test accuracy, its training accuracy is at least 99.8\% in every run. At the stricter 99\% threshold the lead is $594\pm227$ steps.
+
+\paragraph{Long horizons break down.} At $H{=}2000$ the mean lead falls to $230\pm557$ (and is negative for $\beta{=}0.999$); at $H{=}4000$ the forecast reaches 95\% accuracy in only 5 of 60 runs. Forecast efficiency (lead$/H$) falls monotonically with $H$ (Fig.~\ref{fig:coh}, right). The longer-window velocity estimate ($\beta{=}0.999$) is uniformly worse than $\beta{=}0.99$ at the same $H$. Both observations indicate that the drift \emph{curves} on a timescale of a few thousand steps: a velocity averaged over 1000 steps points in a stale direction.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{llrrrrr}
+\toprule
+op & $f$ & $T_{\text{grok}}$ & lead@$H{=}500$ & lead@$H{=}1000$ & rel.\ lead & coherence \\
+\midrule
+$+$ & 0.35 & 7440 & 470 $\pm$ 27 & 800 $\pm$ 61 & 10.8\% & 0.978 \\
+$+$ & 0.45 & 2930 & 450 $\pm$ 0 & 710 $\pm$ 42 & 24.3\% & 0.971 \\
+$+$ & 0.55 & 1530 & 320 $\pm$ 27 & 190 $\pm$ 55 & 12.3\% & 0.959 \\
+$\div$ & 0.35 & 7110 & 460 $\pm$ 22 & 800 $\pm$ 35 & 11.4\% & 0.979 \\
+$\div$ & 0.45 & 2740 & 450 $\pm$ 0 & 680 $\pm$ 27 & 24.9\% & 0.971 \\
+$\div$ & 0.55 & 1500 & 300 $\pm$ 0 & 180 $\pm$ 27 & 12.0\% & 0.960 \\
+$\times$ & 0.35 & 6950 & 460 $\pm$ 22 & 790 $\pm$ 65 & 11.4\% & 0.978 \\
+$\times$ & 0.45 & 2780 & 450 $\pm$ 0 & 690 $\pm$ 22 & 25.1\% & 0.972 \\
+$\times$ & 0.55 & 1450 & 300 $\pm$ 0 & 150 $\pm$ 35 & 10.3\% & 0.959 \\
+$-$ & 0.35 & 6980 & 480 $\pm$ 27 & 820 $\pm$ 57 & 11.8\% & 0.978 \\
+$-$ & 0.45 & 2860 & 450 $\pm$ 0 & 700 $\pm$ 0 & 24.6\% & 0.971 \\
+$-$ & 0.55 & 1490 & 300 $\pm$ 0 & 150 $\pm$ 0 & 10.1\% & 0.958 \\
+\bottomrule
+\end{tabular}
+\caption{Main sweep (MLP, 5 seeds per row, $\beta{=}0.99$). $T_{\text{grok}}$: iterate's first step at $\geq$95\% test accuracy. Lead in steps (mean $\pm$ s.d.). Rel.\ lead: lead@1000$/T_{\text{grok}}$. Coherence: mean consecutive-displacement cosine between step 300 and $T_{\text{grok}}$.}
+\label{tab:main}
+\end{table}
+
+\subsection{Why extrapolation works: a drift-dominated plateau}\label{sec:mech}
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{figs/fig3_coherence.pdf}
+\caption{\textbf{Left:} cosine similarity of consecutive 50-step weight displacements, with time normalized by grokking time (addition, seed 0). After a brief transient during memorization, the trajectory is nearly straight throughout the plateau. \textbf{Right:} forecast efficiency (lead$/H$) declines with horizon, consistent with slow curvature of the drift.}
+\label{fig:coh}
+\end{figure}
+Figure~\ref{fig:coh} (left) shows that after memorization the weights move along an almost straight line: the consecutive-displacement cosine rises above 0.95 within the first fifth of the plateau and averages 0.96--0.98 across conditions (Table~\ref{tab:main}). In this regime the averaging/extrapolation asymmetry follows directly. With negligible orthogonal noise, the EMA is a time-delayed copy of the iterate, and the extrapolated probe is a time-advanced copy, accurate as long as the direction of motion is stable. This agrees with accounts in which, after the training loss is driven near zero, weight decay acts as a slow, nearly deterministic restoring force that moves the parameters toward a low-norm generalizing solution~\citep{liu2023omnigrok,varma2023circuit,kim2026clock}. Our measurements add that this motion is predictable far enough ahead to be read out.
+
+The forecast is ahead in mechanism as well as in accuracy. Fourier concentration of the embedding rises steadily through the plateau, and the forecast's curve leads the iterate's by roughly the same margin as its accuracy curve (Fig.~\ref{fig:example}, right), while the EMA trails. Grokking in accuracy is sudden, but the underlying circuit formation is gradual~\citep{nanda2023progress}. That gradual, directional formation is what a linear forecast exploits.
+
+\subsection{A scale-free horizon}\label{sec:relh}
+Table~\ref{tab:main} shows that a fixed horizon is mis-scaled across conditions. With $f{=}0.55$, where grokking occurs near step 1500, $H{=}1000$ looks further ahead than the run has existed and its lead (${\approx}170$) is \emph{smaller} than at $H{=}500$. With $f{=}0.35$, $H{=}1000$ is conservative. Because the plateau length is unknown in advance, we test a horizon proportional to elapsed training, $H = \kappa t$, in 18 additional runs (addition and multiplication; three data fractions; three seeds). Relative leads (lead$/T_{\text{grok}}$) are:
+\begin{center}\small
+\begin{tabular}{lrrrrrr}
+\toprule
+$\kappa$ & 0.1 & 0.2 & 0.3 & 0.5 & 0.75 & 1.0\\
+\midrule
+$f{=}0.35$ & 8.0\% & 12.2\% & 12.3\% & n/a & n/a & n/a\\
+$f{=}0.45$ & 8.8\% & 15.1\% & 20.0\% & 24.4\% & 2.6\% & n/a\\
+$f{=}0.55$ & 8.6\% & 14.6\% & 18.3\% & 20.5\% & 12.9\% & $-$22.2\%\\
+runs reaching 95\% & 100\% & 100\% & 100\% & 67\% & 61\% & 33\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+(n/a: the forecast did not reach 95\% in most runs.) With $\kappa{=}0.2$ the relative lead is 11.4--16.7\% in every run, compared with 7.4--26.9\% for the fixed $H{=}1000$. A horizon proportional to elapsed time makes the forecast reliable without knowing the grokking time; larger $\kappa$ raises the mean but fails on long plateaus.
+
+
+\subsection{Robustness}\label{sec:robust}
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{figs/fig4_robust.pdf}
+\caption{\textbf{Left:} lead vs.\ horizon on addition under different weight decay, minibatch training, and a 1-layer Transformer (mean over 5 seeds; Transformer: 3 seeds each on addition and multiplication). Points are shown where at least half the runs reach 95\%. \textbf{Right:} per-run raw coherence vs.\ the best lead achieved over horizons, normalized by grokking time. The association across settings is weak.}
+\label{fig:robust}
+\end{figure}
+\paragraph{Weight decay.} Weight decay controls both the grokking time and how straight the path is (Fig.~\ref{fig:robust}, left; addition, $f{=}0.45$, 5 seeds each). With weight decay 0.3, grokking is slow ($T_{\text{grok}}=9820\pm831$), the plateau coherence is $0.993$, and the forecast lead equals the horizon up to $H{=}1000$ ($960\pm22$) and remains large at $H{=}2000$ ($1690\pm55$). With weight decay 3.0, grokking is fast ($1480\pm98$), coherence drops to $0.868$, and only $H{=}250$ gives a positive lead ($90\pm22$); longer horizons lag. Within this controlled sweep, straighter trajectories are forecastable further ahead.
+\paragraph{Minibatch noise.} With batch size 512 instead of full batch, raw coherence falls to $0.445$ because per-step updates are noisy. Averaging still does not help: the EMA lags by $100\pm0$ and $920\pm27$ steps. Extrapolation still leads: $190\pm22$, $300\pm35$ and $290\pm42$ steps at $H{=}250, 500, 1000$ ($T_{\text{grok}}=3850\pm224$). The EMA-based velocity estimate averages out step noise, so the underlying drift remains forecastable even though individual steps are not coherent.
+\paragraph{Transformer.} A 1-layer Transformer ($f{=}0.5$; addition and multiplication; 3 seeds each) memorizes by step $417$ on average and groks at $2850$. Here the picture is markedly weaker. Coherence is $0.74$; the lead is $67$ steps at $H{=}100$ and $33$ at $H{=}250$ (at our 100-step logging resolution); and forecasts at $H\geq500$ never reach 95\% within 1500 steps after the iterate groks (best test accuracy 57--89\% at $H{=}500$). Unlike the MLP, the long-window EMA does not merely lag. At the end of training its \emph{training} accuracy is only $4\%$ (MLP: $100\%$), and the $H{=}1000$ forecast's training accuracy is also ${\approx}4\%$. Linear combinations of Transformer checkpoints a few hundred steps apart therefore leave the region where the network fits its data. The linear picture holds only over short segments of this trajectory.
+\paragraph{Does raw coherence predict forecastability?} Across all 81 runs with a logged trajectory (MLP full batch, minibatch, Transformer), the Spearman correlation between plateau coherence and best relative lead is weak ($\rho=0.22$, $p=0.046$; Fig.~\ref{fig:robust}, right). Raw 50-step coherence conflates step noise (which the velocity estimator removes, as in the minibatch runs) with genuine curvature and function-space nonlinearity (which it cannot remove, as in the Transformer). Coherence is therefore a useful within-setting diagnostic, as the weight-decay sweep shows, but not a universal predictor; a smoothed or function-space measure of path straightness is a natural next step.
+
+
+\section{From Probe to Intervention: Extrapolation Jumps}\label{sec:interv}
+If the forecast is a better model than the iterate, training can move there. Every $K{=}100$ steps after step 1000 we set $w \leftarrow w + J\,\hat v^{0.99}$ (EMAs are shifted by the same amount), with jump size $J\in\{100,300,1000\}$. Between jumps, training proceeds unchanged. We compare against Grokfast-EMA~\citep{lee2024grokfast} ($\alpha{=}0.98$, $\lambda\in\{0.5,1,2,5\}$), which adds an amplified low-pass-filtered gradient at every step.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{figs/fig5_interv.pdf}
+\caption{Steps to 95\% test accuracy under each training procedure ($f{=}0.45$; dots are seeds, bars are means). Extrapolation jumps with $J\leq300$ shorten grokking substantially and reliably; $J{=}1000$ destabilizes training. Grokfast with $\alpha{=}0.98$ delays grokking at every strength tested in this regime.}
+\label{fig:interv}
+\end{figure}
+Results are in Fig.~\ref{fig:interv}. Jumps of $J{=}100$ reduce time-to-grok from $2930\pm214$ to $1980\pm110$ steps on addition and from $2780\pm362$ to $1950\pm173$ on multiplication. Jumps of $J{=}300$ reduce it to $1590\pm55$ and $1530\pm97$ ($-46\%$ and $-45\%$), with every run reaching 100\% train and test accuracy. Jumps of $J{=}1000$ fail: none of six runs groks within 15k steps. This matches the probe analysis, where forecasts of ${\sim}1000$ steps start to leave the useful region, and it bounds the jump size safely usable here. Each jump costs one vector operation per 100 steps.
+
+Grokfast slows grokking at every strength in this setting: $3350$/$3267$ ($\lambda{=}0.5$), $3733$/$3383$ ($\lambda{=}1$), $3590$/$3530$ ($\lambda{=}2$) and $4083$/$3650$ ($\lambda{=}5$) steps on addition/multiplication. This should not be read as a general ranking. Grokfast's reported gains are relative to baselines that grok far more slowly than our weight-decay-1.0 baseline, and our full-batch setting removes the gradient noise its filter is designed to suppress. We report it to show that gradient-space low-pass amplification and weight-space extrapolation are not interchangeable, and that the latter exploits the drift-dominated structure directly.
+
+
+\section{Discussion and Limitations}\label{sec:disc}
+\paragraph{What the results say.} In this setting, the delay between memorization and generalization is a slow, nearly straight-line drift whose endpoint is forecastable hundreds of steps in advance. A first-order forecast, costing one vector operation, recovers 7--27\% of the grokking delay (11--17\% with a horizon proportional to elapsed time) with no change to training, and applying the same forecast as a periodic jump cuts time-to-grok by about 45\%. The averaging/extrapolation asymmetry also gives a cheap diagnostic. When EMA helps, the trajectory is noise-dominated; when forward extrapolation helps, it is drift-dominated. Practitioners can measure which regime they are in from logged checkpoints.
+\paragraph{Practical use.} A forecast checkpoint requires a held-out set to \emph{verify} that it generalizes. Its practical value is therefore early stopping (a validated forecast can replace hundreds of further steps) and monitoring, not label-free prediction.
+\paragraph{Limitations.} (i) Scope: small MLPs on modular arithmetic with $p{=}97$, AdamW, and strong weight decay. The effect is much weaker in our 1-layer Transformer. Grokking in this regime is well understood, and the drift-dominated picture may not hold for large-scale or highly stochastic training, where minibatch noise is larger. (ii) Our velocity estimator is first order; curvature limits it at long horizons, and higher-order or learned forecasters~\citep{jang2023wnn,knyazev2025nino} may extend the useful horizon. (iii) Times are resolved to the logging interval (50 or 100 steps). (iv) We used Grokfast's published filter constant and swept only its strength, not its full hyperparameter space, in our setting. (v) Five seeds per cell (three for Transformers, the relative-horizon runs and part of the Grokfast sweep) is modest, though within-cell variances are small. (vi) The cross-setting link between raw coherence and forecastability is weak (\S\ref{sec:robust}); our causal evidence for the drift explanation is the controlled weight-decay sweep.
+
+\section{Conclusion}
+Weight averaging and weight extrapolation are two ends of one probe family. On grokking tasks they behave as mirror images: averaging lags by its window, and extrapolation leads by up to its horizon. Delayed generalization is visible in the weights well before it is visible in the iterate's predictions, because the plateau is drift-dominated. Simple forward extrapolation exposes it early and, used as an intervention, makes it arrive sooner. Both effects depend on the trajectory being close to linear, which holds in MLPs with moderate weight decay and much less in our Transformer.
+
+\section*{Reproducibility Statement}
+Code, the exact command line of every run, raw training logs and figure scripts are available at \url{https://github.com/Sedem-Kporvi/grokking-weight-extrapolation}. Algorithm~\ref{alg:probe} and \S\ref{sec:setup} give all hyperparameters. The study comprises 153 training runs (plus 4 pilot runs) and needs roughly eight hours on a 4-core CPU; no GPU is required.
+
+\section*{LLM Usage Disclosure} Experiment code, analysis and drafting were produced with substantial assistance from an AI system (Claude, Anthropic), under the author's direction. The author is responsible for verifying all claims, results and references.
+
+\bibliographystyle{tmlr}
+\bibliography{../refs}
+\end{document}
