@@ -189,7 +189,7 @@ Grokfast slows grokking at every strength in this setting: $3350$/$3267$ ($\lamb
 Weight averaging and weight extrapolation are two ends of one probe family. On grokking tasks they behave as mirror images: averaging lags by its window, and extrapolation leads by up to its horizon. Delayed generalization is visible in the weights well before it is visible in the iterate's predictions, because the plateau is drift-dominated. Simple forward extrapolation exposes it early and, used as an intervention, makes it arrive sooner. Both effects depend on the trajectory being close to linear, which holds in MLPs with moderate weight decay and much less in our Transformer.
 
 \section*{Reproducibility Statement}
-Code, the exact command line of every run, raw training logs and figure scripts are available at \url{https://anonymous.4open.science/r/REPLACE-ME} (anonymized for review) and in the supplementary material. Algorithm~\ref{alg:probe} and \S\ref{sec:setup} give all hyperparameters. The study comprises 153 training runs (plus 4 pilot runs) and needs roughly eight hours on a 4-core CPU; no GPU is required.
+Code, the exact command line of every run, raw training logs and figure scripts are available at \url{https://github.com/Sedem-Kporvi/grokking-weight-extrapolation}. Algorithm~\ref{alg:probe} and \S\ref{sec:setup} give all hyperparameters. The study comprises 153 training runs (plus 4 pilot runs) and needs roughly eight hours on a 4-core CPU; no GPU is required.
 
 \section*{LLM Usage Disclosure} Experiment code, analysis and drafting were produced with substantial assistance from an AI system (Claude, Anthropic), under the author's direction. The author is responsible for verifying all claims, results and references.
 
