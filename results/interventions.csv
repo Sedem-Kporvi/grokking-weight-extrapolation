@@ -1,0 +1,65 @@
+op,seed,method,t,final_test,final_train
+mul,4,Grokfast λ=2,3600.0,1.0,1.0
+mul,1,Grokfast λ=1,3250.0,1.0,1.0
+add,1,jump J=100,2100.0,1.0,1.0
+mul,2,Grokfast λ=2,3650.0,1.0,1.0
+mul,1,Grokfast λ=0.5,3100.0,1.0,1.0
+add,0,jump J=300,1600.0,1.0,1.0
+mul,1,jump J=1000,,0.0116,0.0094
+add,2,Grokfast λ=5,4050.0,0.9998,1.0
+mul,1,Grokfast λ=2,3450.0,1.0,1.0
+mul,3,Grokfast λ=2,3500.0,1.0,1.0
+mul,1,jump J=300,1500.0,1.0,1.0
+add,2,jump J=300,1500.0,1.0,1.0
+mul,2,Grokfast λ=5,3650.0,1.0,1.0
+add,4,Grokfast λ=2,3350.0,1.0,1.0
+add,2,Grokfast λ=1,3450.0,1.0,1.0
+add,1,Grokfast λ=1,3900.0,1.0,1.0
+add,1,Grokfast λ=2,3950.0,0.9998,1.0
+mul,0,jump J=300,1700.0,1.0,1.0
+mul,2,jump J=300,1500.0,1.0,1.0
+mul,4,jump J=100,1800.0,1.0,1.0
+add,2,Grokfast λ=0.5,3150.0,1.0,1.0
+add,1,jump J=300,1650.0,1.0,1.0
+mul,0,Grokfast λ=2,3450.0,1.0,1.0
+mul,3,jump J=100,1900.0,1.0,1.0
+mul,0,Grokfast λ=5,3850.0,0.9998,1.0
+add,0,Grokfast λ=0.5,3400.0,1.0,1.0
+mul,0,jump J=1000,,0.0106,0.0099
+mul,4,jump J=300,1450.0,1.0,1.0
+add,2,jump J=1000,,0.0087,0.0125
+add,0,jump J=1000,,0.0083,0.0083
+add,0,jump J=100,2000.0,1.0,1.0
+mul,1,Grokfast λ=5,3450.0,1.0,1.0
+mul,2,Grokfast λ=1,3500.0,1.0,1.0
+mul,2,jump J=100,1900.0,1.0,1.0
+add,1,Grokfast λ=0.5,3500.0,1.0,1.0
+add,4,jump J=100,2000.0,1.0,1.0
+add,4,jump J=300,1600.0,1.0,1.0
+mul,3,jump J=300,1500.0,1.0,1.0
+add,0,Grokfast λ=5,4050.0,1.0,1.0
+mul,0,Grokfast λ=0.5,3550.0,1.0,1.0
+add,1,jump J=1000,,0.0095,0.0123
+mul,2,jump J=1000,,0.0191,0.0224
+add,2,Grokfast λ=2,3650.0,0.9998,1.0
+add,0,Grokfast λ=1,3850.0,0.9994,1.0
+add,3,Grokfast λ=2,3150.0,1.0,1.0
+mul,0,jump J=100,2250.0,1.0,1.0
+add,0,Grokfast λ=2,3850.0,1.0,1.0
+add,2,jump J=100,1800.0,1.0,1.0
+mul,0,Grokfast λ=1,3400.0,1.0,1.0
+mul,1,jump J=100,1900.0,1.0,1.0
+mul,2,Grokfast λ=0.5,3150.0,1.0,1.0
+add,1,Grokfast λ=5,4150.0,1.0,1.0
+add,3,jump J=100,2000.0,1.0,1.0
+add,3,jump J=300,1600.0,1.0,1.0
+add,0,baseline,2950.0,1.0,1.0
+add,3,baseline,2950.0,1.0,1.0
+add,2,baseline,2600.0,1.0,1.0
+add,4,baseline,2950.0,1.0,1.0
+add,1,baseline,3200.0,1.0,1.0
+mul,1,baseline,2700.0,1.0,1.0
+mul,2,baseline,2700.0,1.0,1.0
+mul,4,baseline,2450.0,1.0,1.0
+mul,0,baseline,3400.0,1.0,1.0
+mul,3,baseline,2650.0,1.0,1.0

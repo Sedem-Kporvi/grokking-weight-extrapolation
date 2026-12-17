@@ -1,0 +1,11 @@
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+# duplicates of code/results/figs
+supplementary/
+supplementary.zip
+paper_plain_backup.tex
+__pycache__/

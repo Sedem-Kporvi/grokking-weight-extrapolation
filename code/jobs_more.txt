@@ -1,0 +1,51 @@
+python3 run2.py --op add --frac 0.45 --seed 0 --bs 512 --steps 15000 --out ../results/bs/mlp_add_bs512_s0.json
+python3 run2.py --op add --frac 0.45 --wd 0.3 --seed 0 --steps 20000 --out ../results/wd/mlp_add_wd0.3_s0.json
+python3 run2.py --op add --frac 0.45 --wd 3.0 --seed 0 --steps 20000 --out ../results/wd/mlp_add_wd3.0_s0.json
+python3 run2.py --op add --frac 0.45 --seed 0 --jumpK 100 --jumpH 100 --steps 15000 --out ../results/interv/mlp_add_jump100_s0.json
+python3 run2.py --op add --frac 0.45 --seed 0 --jumpK 100 --jumpH 300 --steps 15000 --out ../results/interv/mlp_add_jump300_s0.json
+python3 run2.py --op add --frac 0.45 --seed 0 --grokfast 2.0 --steps 15000 --out ../results/interv/mlp_add_grokfast_s0.json
+python3 run2.py --op mul --frac 0.45 --seed 0 --jumpK 100 --jumpH 100 --steps 15000 --out ../results/interv/mlp_mul_jump100_s0.json
+python3 run2.py --op mul --frac 0.45 --seed 0 --jumpK 100 --jumpH 300 --steps 15000 --out ../results/interv/mlp_mul_jump300_s0.json
+python3 run2.py --op mul --frac 0.45 --seed 0 --grokfast 2.0 --steps 15000 --out ../results/interv/mlp_mul_grokfast_s0.json
+python3 run2.py --op add --frac 0.45 --seed 1 --bs 512 --steps 15000 --out ../results/bs/mlp_add_bs512_s1.json
+python3 run2.py --op add --frac 0.45 --wd 0.3 --seed 1 --steps 20000 --out ../results/wd/mlp_add_wd0.3_s1.json
+python3 run2.py --op add --frac 0.45 --wd 3.0 --seed 1 --steps 20000 --out ../results/wd/mlp_add_wd3.0_s1.json
+python3 run2.py --op add --frac 0.45 --seed 1 --jumpK 100 --jumpH 100 --steps 15000 --out ../results/interv/mlp_add_jump100_s1.json
+python3 run2.py --op add --frac 0.45 --seed 1 --jumpK 100 --jumpH 300 --steps 15000 --out ../results/interv/mlp_add_jump300_s1.json
+python3 run2.py --op add --frac 0.45 --seed 1 --grokfast 2.0 --steps 15000 --out ../results/interv/mlp_add_grokfast_s1.json
+python3 run2.py --op mul --frac 0.45 --seed 1 --jumpK 100 --jumpH 100 --steps 15000 --out ../results/interv/mlp_mul_jump100_s1.json
+python3 run2.py --op mul --frac 0.45 --seed 1 --jumpK 100 --jumpH 300 --steps 15000 --out ../results/interv/mlp_mul_jump300_s1.json
+python3 run2.py --op mul --frac 0.45 --seed 1 --grokfast 2.0 --steps 15000 --out ../results/interv/mlp_mul_grokfast_s1.json
+python3 run2.py --op add --frac 0.45 --seed 2 --bs 512 --steps 15000 --out ../results/bs/mlp_add_bs512_s2.json
+python3 run2.py --op add --frac 0.45 --wd 0.3 --seed 2 --steps 20000 --out ../results/wd/mlp_add_wd0.3_s2.json
+python3 run2.py --op add --frac 0.45 --wd 3.0 --seed 2 --steps 20000 --out ../results/wd/mlp_add_wd3.0_s2.json
+python3 run2.py --op add --frac 0.45 --seed 2 --jumpK 100 --jumpH 100 --steps 15000 --out ../results/interv/mlp_add_jump100_s2.json
+python3 run2.py --op add --frac 0.45 --seed 2 --jumpK 100 --jumpH 300 --steps 15000 --out ../results/interv/mlp_add_jump300_s2.json
+python3 run2.py --op add --frac 0.45 --seed 2 --grokfast 2.0 --steps 15000 --out ../results/interv/mlp_add_grokfast_s2.json
+python3 run2.py --op mul --frac 0.45 --seed 2 --jumpK 100 --jumpH 100 --steps 15000 --out ../results/interv/mlp_mul_jump100_s2.json
+python3 run2.py --op mul --frac 0.45 --seed 2 --jumpK 100 --jumpH 300 --steps 15000 --out ../results/interv/mlp_mul_jump300_s2.json
+python3 run2.py --op mul --frac 0.45 --seed 2 --grokfast 2.0 --steps 15000 --out ../results/interv/mlp_mul_grokfast_s2.json
+python3 run2.py --op add --frac 0.45 --seed 3 --bs 512 --steps 15000 --out ../results/bs/mlp_add_bs512_s3.json
+python3 run2.py --op add --frac 0.45 --wd 0.3 --seed 3 --steps 20000 --out ../results/wd/mlp_add_wd0.3_s3.json
+python3 run2.py --op add --frac 0.45 --wd 3.0 --seed 3 --steps 20000 --out ../results/wd/mlp_add_wd3.0_s3.json
+python3 run2.py --op add --frac 0.45 --seed 3 --jumpK 100 --jumpH 100 --steps 15000 --out ../results/interv/mlp_add_jump100_s3.json
+python3 run2.py --op add --frac 0.45 --seed 3 --jumpK 100 --jumpH 300 --steps 15000 --out ../results/interv/mlp_add_jump300_s3.json
+python3 run2.py --op add --frac 0.45 --seed 3 --grokfast 2.0 --steps 15000 --out ../results/interv/mlp_add_grokfast_s3.json
+python3 run2.py --op mul --frac 0.45 --seed 3 --jumpK 100 --jumpH 100 --steps 15000 --out ../results/interv/mlp_mul_jump100_s3.json
+python3 run2.py --op mul --frac 0.45 --seed 3 --jumpK 100 --jumpH 300 --steps 15000 --out ../results/interv/mlp_mul_jump300_s3.json
+python3 run2.py --op mul --frac 0.45 --seed 3 --grokfast 2.0 --steps 15000 --out ../results/interv/mlp_mul_grokfast_s3.json
+python3 run2.py --op add --frac 0.45 --seed 4 --bs 512 --steps 15000 --out ../results/bs/mlp_add_bs512_s4.json
+python3 run2.py --op add --frac 0.45 --wd 0.3 --seed 4 --steps 20000 --out ../results/wd/mlp_add_wd0.3_s4.json
+python3 run2.py --op add --frac 0.45 --wd 3.0 --seed 4 --steps 20000 --out ../results/wd/mlp_add_wd3.0_s4.json
+python3 run2.py --op add --frac 0.45 --seed 4 --jumpK 100 --jumpH 100 --steps 15000 --out ../results/interv/mlp_add_jump100_s4.json
+python3 run2.py --op add --frac 0.45 --seed 4 --jumpK 100 --jumpH 300 --steps 15000 --out ../results/interv/mlp_add_jump300_s4.json
+python3 run2.py --op add --frac 0.45 --seed 4 --grokfast 2.0 --steps 15000 --out ../results/interv/mlp_add_grokfast_s4.json
+python3 run2.py --op mul --frac 0.45 --seed 4 --jumpK 100 --jumpH 100 --steps 15000 --out ../results/interv/mlp_mul_jump100_s4.json
+python3 run2.py --op mul --frac 0.45 --seed 4 --jumpK 100 --jumpH 300 --steps 15000 --out ../results/interv/mlp_mul_jump300_s4.json
+python3 run2.py --op mul --frac 0.45 --seed 4 --grokfast 2.0 --steps 15000 --out ../results/interv/mlp_mul_grokfast_s4.json
+python3 run2.py --arch tf --op add --frac 0.5 --seed 0 --steps 10000 --every 100 --out ../results/tf/tf_add_s0.json
+python3 run2.py --arch tf --op add --frac 0.5 --seed 1 --steps 10000 --every 100 --out ../results/tf/tf_add_s1.json
+python3 run2.py --arch tf --op add --frac 0.5 --seed 2 --steps 10000 --every 100 --out ../results/tf/tf_add_s2.json
+python3 run2.py --arch tf --op mul --frac 0.5 --seed 0 --steps 10000 --every 100 --out ../results/tf/tf_mul_s0.json
+python3 run2.py --arch tf --op mul --frac 0.5 --seed 1 --steps 10000 --every 100 --out ../results/tf/tf_mul_s1.json
+python3 run2.py --arch tf --op mul --frac 0.5 --seed 2 --steps 10000 --every 100 --out ../results/tf/tf_mul_s2.json

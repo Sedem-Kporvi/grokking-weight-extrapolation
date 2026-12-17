@@ -1,0 +1,42 @@
+python3 run2.py --op add --frac 0.35 --seed 0 --relH 1 --steps 15000 --out ../results/rel/mlp_add_f0.35_s0.json
+python3 run2.py --op add --frac 0.35 --seed 1 --relH 1 --steps 15000 --out ../results/rel/mlp_add_f0.35_s1.json
+python3 run2.py --op add --frac 0.35 --seed 2 --relH 1 --steps 15000 --out ../results/rel/mlp_add_f0.35_s2.json
+python3 run2.py --op add --frac 0.45 --seed 0 --relH 1 --steps 15000 --out ../results/rel/mlp_add_f0.45_s0.json
+python3 run2.py --op add --frac 0.45 --seed 1 --relH 1 --steps 15000 --out ../results/rel/mlp_add_f0.45_s1.json
+python3 run2.py --op add --frac 0.45 --seed 2 --relH 1 --steps 15000 --out ../results/rel/mlp_add_f0.45_s2.json
+python3 run2.py --op add --frac 0.55 --seed 0 --relH 1 --steps 15000 --out ../results/rel/mlp_add_f0.55_s0.json
+python3 run2.py --op add --frac 0.55 --seed 1 --relH 1 --steps 15000 --out ../results/rel/mlp_add_f0.55_s1.json
+python3 run2.py --op add --frac 0.55 --seed 2 --relH 1 --steps 15000 --out ../results/rel/mlp_add_f0.55_s2.json
+python3 run2.py --op mul --frac 0.35 --seed 0 --relH 1 --steps 15000 --out ../results/rel/mlp_mul_f0.35_s0.json
+python3 run2.py --op mul --frac 0.35 --seed 1 --relH 1 --steps 15000 --out ../results/rel/mlp_mul_f0.35_s1.json
+python3 run2.py --op mul --frac 0.35 --seed 2 --relH 1 --steps 15000 --out ../results/rel/mlp_mul_f0.35_s2.json
+python3 run2.py --op mul --frac 0.45 --seed 0 --relH 1 --steps 15000 --out ../results/rel/mlp_mul_f0.45_s0.json
+python3 run2.py --op mul --frac 0.45 --seed 1 --relH 1 --steps 15000 --out ../results/rel/mlp_mul_f0.45_s1.json
+python3 run2.py --op mul --frac 0.45 --seed 2 --relH 1 --steps 15000 --out ../results/rel/mlp_mul_f0.45_s2.json
+python3 run2.py --op mul --frac 0.55 --seed 0 --relH 1 --steps 15000 --out ../results/rel/mlp_mul_f0.55_s0.json
+python3 run2.py --op mul --frac 0.55 --seed 1 --relH 1 --steps 15000 --out ../results/rel/mlp_mul_f0.55_s1.json
+python3 run2.py --op mul --frac 0.55 --seed 2 --relH 1 --steps 15000 --out ../results/rel/mlp_mul_f0.55_s2.json
+python3 run2.py --op add --frac 0.45 --seed 0 --grokfast 0.5 --steps 15000 --out ../results/interv/mlp_add_grokfast0.5_s0.json
+python3 run2.py --op add --frac 0.45 --seed 0 --grokfast 1.0 --steps 15000 --out ../results/interv/mlp_add_grokfast1.0_s0.json
+python3 run2.py --op add --frac 0.45 --seed 0 --grokfast 5.0 --steps 15000 --out ../results/interv/mlp_add_grokfast5.0_s0.json
+python3 run2.py --op add --frac 0.45 --seed 0 --jumpK 100 --jumpH 1000 --steps 15000 --out ../results/interv/mlp_add_jump1000_s0.json
+python3 run2.py --op add --frac 0.45 --seed 1 --grokfast 0.5 --steps 15000 --out ../results/interv/mlp_add_grokfast0.5_s1.json
+python3 run2.py --op add --frac 0.45 --seed 1 --grokfast 1.0 --steps 15000 --out ../results/interv/mlp_add_grokfast1.0_s1.json
+python3 run2.py --op add --frac 0.45 --seed 1 --grokfast 5.0 --steps 15000 --out ../results/interv/mlp_add_grokfast5.0_s1.json
+python3 run2.py --op add --frac 0.45 --seed 1 --jumpK 100 --jumpH 1000 --steps 15000 --out ../results/interv/mlp_add_jump1000_s1.json
+python3 run2.py --op add --frac 0.45 --seed 2 --grokfast 0.5 --steps 15000 --out ../results/interv/mlp_add_grokfast0.5_s2.json
+python3 run2.py --op add --frac 0.45 --seed 2 --grokfast 1.0 --steps 15000 --out ../results/interv/mlp_add_grokfast1.0_s2.json
+python3 run2.py --op add --frac 0.45 --seed 2 --grokfast 5.0 --steps 15000 --out ../results/interv/mlp_add_grokfast5.0_s2.json
+python3 run2.py --op add --frac 0.45 --seed 2 --jumpK 100 --jumpH 1000 --steps 15000 --out ../results/interv/mlp_add_jump1000_s2.json
+python3 run2.py --op mul --frac 0.45 --seed 0 --grokfast 0.5 --steps 15000 --out ../results/interv/mlp_mul_grokfast0.5_s0.json
+python3 run2.py --op mul --frac 0.45 --seed 0 --grokfast 1.0 --steps 15000 --out ../results/interv/mlp_mul_grokfast1.0_s0.json
+python3 run2.py --op mul --frac 0.45 --seed 0 --grokfast 5.0 --steps 15000 --out ../results/interv/mlp_mul_grokfast5.0_s0.json
+python3 run2.py --op mul --frac 0.45 --seed 0 --jumpK 100 --jumpH 1000 --steps 15000 --out ../results/interv/mlp_mul_jump1000_s0.json
+python3 run2.py --op mul --frac 0.45 --seed 1 --grokfast 0.5 --steps 15000 --out ../results/interv/mlp_mul_grokfast0.5_s1.json
+python3 run2.py --op mul --frac 0.45 --seed 1 --grokfast 1.0 --steps 15000 --out ../results/interv/mlp_mul_grokfast1.0_s1.json
+python3 run2.py --op mul --frac 0.45 --seed 1 --grokfast 5.0 --steps 15000 --out ../results/interv/mlp_mul_grokfast5.0_s1.json
+python3 run2.py --op mul --frac 0.45 --seed 1 --jumpK 100 --jumpH 1000 --steps 15000 --out ../results/interv/mlp_mul_jump1000_s1.json
+python3 run2.py --op mul --frac 0.45 --seed 2 --grokfast 0.5 --steps 15000 --out ../results/interv/mlp_mul_grokfast0.5_s2.json
+python3 run2.py --op mul --frac 0.45 --seed 2 --grokfast 1.0 --steps 15000 --out ../results/interv/mlp_mul_grokfast1.0_s2.json
+python3 run2.py --op mul --frac 0.45 --seed 2 --grokfast 5.0 --steps 15000 --out ../results/interv/mlp_mul_grokfast5.0_s2.json
+python3 run2.py --op mul --frac 0.45 --seed 2 --jumpK 100 --jumpH 1000 --steps 15000 --out ../results/interv/mlp_mul_jump1000_s2.json
