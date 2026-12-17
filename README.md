@@ -1,5 +1,9 @@
 # Linear Weight-Space Extrapolation Anticipates Grokking
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25342474.svg)](https://doi.org/10.5281/zenodo.25342474)
+
+**Paper (preprint):** https://doi.org/10.5281/zenodo.25342474
+
 Code, raw logs and paper source for *Linear Weight-Space Extrapolation Anticipates Grokking: Iterate Averaging Lags in Drift-Dominated Training Dynamics*.
 
 **Idea in one line:** while a network waits to "grok", its weights move in a nearly straight line. Extrapolating that line forward (`w + H * v`) gives a checkpoint that generalizes hundreds of steps before the network does, while averaging the weights (EMA) only lags behind.
@@ -10,6 +14,8 @@ Code, raw logs and paper source for *Linear Weight-Space Extrapolation Anticipat
 |---|---|
 | `paper_preprint.pdf` | Paper with author name (for sharing / arXiv) |
 | `paper_submission.pdf` | Anonymous version with line numbers (for double-blind review) |
+| `tmlr/paper_tmlr_preprint.pdf` | Same paper in the TMLR template (the version on Zenodo) |
+| `tmlr/paper_tmlr_submission.pdf` | Anonymous TMLR version |
 | `paper.tex`, `refs.bib` | LaTeX source (ICLR 2027 template) |
 | `code/common.py` | Modular-arithmetic data (p = 97) and models (embedding MLP, 1-layer Transformer) |
 | `code/run2.py` | Training with signed-horizon probes, extrapolation jumps, Grokfast, relative horizons |
@@ -39,4 +45,17 @@ python3 run2.py --op add --frac 0.45 --seed 0 --out ../results/example.json
 
 ```bash
 pdflatex paper_preprint && bibtex paper_preprint && pdflatex paper_preprint && pdflatex paper_preprint
+```
+
+## Citation
+
+```bibtex
+@misc{kporvi2026extrapolation,
+  title     = {Linear Weight-Space Extrapolation Anticipates Grokking: Iterate Averaging Lags in Drift-Dominated Training Dynamics},
+  author    = {Kporvi, Sedem},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25342474},
+  url       = {https://doi.org/10.5281/zenodo.25342474}
+}
 ```
